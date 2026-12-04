@@ -326,3 +326,35 @@ export const UpdatePullRequestThreadStatusSchema = z.object({
     ])
     .describe('The status to set on the thread'),
 });
+
+/**
+ * Schema for voting on a pull request
+ */
+export const VotePullRequestSchema = z.object({
+  projectId: z
+    .string()
+    .optional()
+    .describe(`The ID or name of the project (Default: ${defaultProject})`),
+  organizationId: z
+    .string()
+    .optional()
+    .describe(`The ID or name of the organization (Default: ${defaultOrg})`),
+  repositoryId: z
+    .string()
+    .optional()
+    .describe(
+      'The ID or name of the repository (optional; derived from pullRequestId when omitted)',
+    ),
+  pullRequestId: z.number().describe('The ID of the pull request'),
+  vote: z
+    .enum([
+      'approved',
+      'approvedWithSuggestions',
+      'noVote',
+      'waitingForAuthor',
+      'rejected',
+    ])
+    .describe(
+      'The vote to cast as the authenticated user (noVote resets an existing vote)',
+    ),
+});

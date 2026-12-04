@@ -3,6 +3,7 @@ import {
   Comment,
   GitPullRequestCommentThread,
   CommentPosition,
+  IdentityRefWithVote,
 } from 'azure-devops-node-api/interfaces/GitInterfaces';
 
 export type PullRequest = GitPullRequest;
@@ -150,4 +151,42 @@ export interface UpdatePullRequestThreadStatusOptions {
  */
 export interface UpdatePullRequestThreadStatusResponse {
   thread: CommentThreadWithStringEnums;
+}
+
+/**
+ * Pull request reviewer vote
+ */
+export type PullRequestVote =
+  | 'approved'
+  | 'approvedWithSuggestions'
+  | 'noVote'
+  | 'waitingForAuthor'
+  | 'rejected';
+
+/**
+ * Options for voting on a pull request
+ */
+export interface VotePullRequestOptions {
+  projectId?: string;
+  organizationId?: string;
+  repositoryId?: string;
+  pullRequestId: number;
+  vote: PullRequestVote;
+}
+
+/**
+ * Extended IdentityRefWithVote type with a string vote value
+ */
+export interface ReviewerWithStringVote extends Omit<
+  IdentityRefWithVote,
+  'vote'
+> {
+  vote?: string;
+}
+
+/**
+ * Response type for voting on a pull request
+ */
+export interface VotePullRequestResponse {
+  reviewer: ReviewerWithStringVote;
 }

@@ -10,6 +10,7 @@ import { addPullRequestComment } from './add-pull-request-comment';
 import { AddPullRequestCommentSchema } from './schemas';
 import { getPullRequestChanges } from './get-pull-request-changes';
 import { getPullRequestChecks } from './get-pull-request-checks';
+import { votePullRequest } from './vote-pull-request';
 
 // Mock the imported modules
 jest.mock('./create-pull-request', () => ({
@@ -40,6 +41,10 @@ jest.mock('./get-pull-request-checks', () => ({
   getPullRequestChecks: jest.fn(),
 }));
 
+jest.mock('./vote-pull-request', () => ({
+  votePullRequest: jest.fn(),
+}));
+
 describe('Pull Requests Request Handlers', () => {
   const mockConnection = {} as WebApi;
 
@@ -53,6 +58,7 @@ describe('Pull Requests Request Handlers', () => {
         'add_pull_request_comment',
         'get_pull_request_changes',
         'get_pull_request_checks',
+        'vote_pull_request',
       ];
       validTools.forEach((tool) => {
         const request = {
@@ -300,6 +306,46 @@ describe('Pull Requests Request Handlers', () => {
           pullRequestId: 7,
         }),
       );
+    });
+
+    it('should handle vote_pull_request request', async () => {
+      const mockResult = { reviewer: { id: 'user-id', vote: 'approved' } };
+      (votePullRequest as jest.Mock).mockResolvedValue(mockResult);
+
+      const request = {
+        params: {
+          name: 'vote_pull_request',
+          arguments: { pullRequestId: 7, vote: 'approved' },
+        },
+        method: 'tools/call',
+      } as CallToolRequest;
+
+      const response = await handlePullRequestsRequest(mockConnection, request);
+
+      expect(JSON.parse(getTextContent(response.content))).toEqual(mockResult);
+      expect(votePullRequest).toHaveBeenCalledWith(
+        mockConnection,
+        expect.any(String),
+        undefined,
+        7,
+        expect.objectContaining({ pullRequestId: 7, vote: 'approved' }),
+      );
+    });
+
+    it('should reject an invalid vote_pull_request vote', async () => {
+      (votePullRequest as jest.Mock).mockClear();
+      const request = {
+        params: {
+          name: 'vote_pull_request',
+          arguments: { pullRequestId: 7, vote: 'maybe' },
+        },
+        method: 'tools/call',
+      } as CallToolRequest;
+
+      await expect(
+        handlePullRequestsRequest(mockConnection, request),
+      ).rejects.toThrow();
+      expect(votePullRequest).not.toHaveBeenCalled();
     });
 
     it('should throw error for unknown tool', async () => {

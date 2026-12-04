@@ -9,6 +9,7 @@ export * from './update-pull-request';
 export * from './get-pull-request-changes';
 export * from './get-pull-request-checks';
 export * from './update-pull-request-thread-status';
+export * from './vote-pull-request';
 
 // Export tool definitions
 export * from './tool-definitions';
@@ -40,6 +41,8 @@ import {
   getPullRequestChecks,
   UpdatePullRequestThreadStatusSchema,
   updatePullRequestThreadStatus,
+  VotePullRequestSchema,
+  votePullRequest,
 } from './';
 
 /**
@@ -59,6 +62,7 @@ export const isPullRequestsRequest: RequestIdentifier = (
     'get_pull_request_changes',
     'get_pull_request_checks',
     'update_pull_request_thread_status',
+    'vote_pull_request',
   ].includes(toolName);
 };
 
@@ -206,6 +210,19 @@ export const handlePullRequestsRequest: RequestHandler = async (
         params.repositoryId,
         params.pullRequestId,
         params.threadId,
+        params,
+      );
+      return {
+        content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
+      };
+    }
+    case 'vote_pull_request': {
+      const params = VotePullRequestSchema.parse(request.params.arguments);
+      const result = await votePullRequest(
+        connection,
+        params.projectId ?? defaultProject,
+        params.repositoryId,
+        params.pullRequestId,
         params,
       );
       return {

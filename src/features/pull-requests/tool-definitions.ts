@@ -10,6 +10,7 @@ import {
   GetPullRequestChangesSchema,
   GetPullRequestChecksSchema,
   UpdatePullRequestThreadStatusSchema,
+  VotePullRequestSchema,
 } from './schemas';
 
 /**
@@ -70,5 +71,11 @@ export const pullRequestsTools: ToolDefinition[] = [
     description:
       'Update the status of a comment thread in a pull request (repositoryId optional; derived from pullRequestId when omitted)',
     inputSchema: toJsonSchema(UpdatePullRequestThreadStatusSchema),
+  },
+  {
+    name: 'vote_pull_request',
+    description:
+      'Cast or reset your vote on a pull request as the authenticated user (repositoryId optional; derived from pullRequestId when omitted)',
+    inputSchema: toJsonSchema(VotePullRequestSchema),
   },
 ];

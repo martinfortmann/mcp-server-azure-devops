@@ -1106,3 +1106,49 @@ Example response (trimmed):
 ```
 
 Use the surfaced `pipelineId` and `runId` values with the pipeline tools (`get_pipeline_run`, `pipeline_timeline`, `get_pipeline_log`, etc.) to drill into the specific validation that is blocking the pull request.
+
+## vote_pull_request
+
+Casts or resets a vote on a pull request as the authenticated user. If the user is not yet a reviewer, Azure DevOps adds them as an optional reviewer.
+
+### Parameters
+
+| Parameter        | Type   | Required | Description                                                                                       |
+| ---------------- | ------ | -------- | ------------------------------------------------------------------------------------------------- |
+| `projectId`      | string | No       | The ID or name of the project (Default: from environment)                                         |
+| `organizationId` | string | No       | The ID or name of the organization (Default: from environment)                                    |
+| `repositoryId`   | string | No       | The ID or name of the repository (derived from `pullRequestId` when omitted)                      |
+| `pullRequestId`  | number | Yes      | The ID of the pull request                                                                        |
+| `vote`           | string | Yes      | One of `approved`, `approvedWithSuggestions`, `noVote`, `waitingForAuthor`, `rejected`            |
+
+`noVote` resets an existing vote. Votes map to the Azure DevOps values `10`, `5`, `0`, `-5` and `-10` respectively.
+
+```json
+{
+  "projectId": "MyProject",
+  "pullRequestId": 42,
+  "vote": "approvedWithSuggestions"
+}
+```
+
+### Response
+
+Returns the reviewer record with the vote as a string:
+
+```json
+{
+  "reviewer": {
+    "id": "a1b2c3d4-...",
+    "displayName": "Jane Doe",
+    "uniqueName": "jane@example.com",
+    "vote": "approvedWithSuggestions",
+    "isRequired": false
+  }
+}
+```
+
+### Error Handling
+
+- Throws if `repositoryId` is omitted and cannot be derived from `pullRequestId`.
+- Throws if the authenticated user cannot be resolved from the connection.
+- Branch policies (for example, "Prohibit the most recent pusher from approving") are enforced server-side and surface as API errors.
